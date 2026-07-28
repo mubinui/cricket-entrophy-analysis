@@ -1,0 +1,83 @@
+# Hand-computed expectations for the entropy engine.
+#
+# All values derived by hand from closed forms (H = log2(N) - sum(c*log2 c)/N),
+# NOT by running the code under test. Tolerance in tests: 1e-8.
+
+scalar_cases:
+  - name: uniform_4
+    counts: [1, 1, 1, 1]
+    plugin: 2.0
+    # miller_madow adds (m-1)/(2N ln2) = 3/(8 ln2) = 0.5410106403333613
+    miller_madow: 2.5410106403333614
+  - name: single_symbol
+    counts: [8, 0, 0]
+    plugin: 0.0
+    miller_madow: 0.0
+  - name: two_even
+    counts: [2, 2]
+    plugin: 1.0
+  - name: three_one
+    counts: [3, 1]
+    plugin: 0.8112781244591328          # H(0.25)
+    miller_madow: 0.9916150045702532    # + 1/(8 ln2)
+    dirichlet: 0.8812908992306927       # p=(0.7,0.3) after Jeffreys smoothing, K=2
+
+  # Grassberger (2003): H = [ln N - (1/N) sum_i n_i G(n_i)] / ln 2, with
+  #   G(n) = psi(n) + (1/2)(-1)^n [psi((n+1)/2) - psi(n/2)].
+  # Using psi(1) = -g, psi(0.5) = -g - 2ln2, psi(2) = 1 - g,
+  #       psi(1.5) = 2 - g - 2ln2, psi(3) = 3/2 - g  (g = Euler-Mascheroni):
+  #   G(1) = -g - ln2
+  #   G(2) = G(3) = 2 - g - ln2
+  # These expectations are the resulting closed forms, evaluated to 16 digits.
+  - name: grassberger_three_one
+    counts: [3, 1]
+    # [ln4 - (3(2-g-ln2) + (-g-ln2))/4] / ln2 = (3ln2 + g - 3/2)/ln2
+    grassberger: 1.6687036159434220
+  - name: grassberger_two_even
+    counts: [2, 2]
+    # [ln4 - (2-g-ln2)] / ln2 = (3ln2 + g - 2)/ln2
+    grassberger: 0.9473560954989403
+  - name: grassberger_uniform_4
+    counts: [1, 1, 1, 1]
+    # [ln4 - G(1)] / ln2 = (3ln2 + g)/ln2 -- overshoots log2(4)=2 by design;
+    # bias corrections are unbiased on AVERAGE, not bounded. clip_to_alphabet
+    # is what keeps a reported score inside [0, log2 K].
+    grassberger: 3.8327461772768676
+  - name: grassberger_single_symbol
+    counts: [8, 0, 0]
+    # [ln8 - G(8)] / ln2 -- slightly NEGATIVE, same reason as above
+    grassberger: -0.0037171978937528
+
+conditional_cases:
+  - name: half_informative
+    table: [[2, 2], [4, 0]]
+    plugin_conditional: 0.5
+    plugin_mutual_information: 0.3112781244591328  # H([6,2]) - 0.5
+
+markov_cases:
+  - name: deterministic_alternator
+    transitions: [[0, 4], [4, 0]]
+    plugin_rate: 0.0
+  - name: fully_random
+    transitions: [[2, 2], [2, 2]]
+    plugin_rate: 1.0
+
+normalization_cases:
+  - {h: 2.0, k: 7, expected: 0.7124143742160444}   # 2 / log2(7)
+
+# End-to-end: expectations for backend/tests/fixtures/mini_match.json
+# Alphabet: [dot, 1, 2, 3, 4, 6, W], K=7. Wides excluded from batter outcomes.
+mini_match:
+  batter: alice01
+  balls_faced: 25
+  counts_vs_paul01: [6, 0, 2, 0, 3, 1, 0]   # pace, N=12
+  counts_vs_sam01: [5, 0, 4, 0, 2, 1, 1]    # spin, N=13
+  # H = log2(12) - (6 lg6 + 2 lg2 + 3 lg3)/12
+  plugin_vs_paul01: 1.7295739585136225
+  # H = log2(13) - (5 lg5 + 4 lg4 + 2 lg2)/13
+  plugin_vs_sam01: 2.0381596816459530
+  # marginal [11,0,6,0,5,2,1], N=25
+  plugin_overall: 1.9569296584237633
+  # (12*H_paul + 13*H_sam)/25
+  plugin_conditional_on_bowler: 1.8900385345424344
+  plugin_mutual_information: 0.0668911238813289

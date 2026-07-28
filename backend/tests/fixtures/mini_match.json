@@ -1,0 +1,82 @@
+{
+  "meta": {"data_version": "1.1.0", "created": "2024-05-02", "revision": 1},
+  "info": {
+    "balls_per_over": 6,
+    "city": "Fixtureville",
+    "dates": ["2024-05-01"],
+    "event": {"name": "Fixture League", "match_number": 1},
+    "gender": "male",
+    "match_type": "T20",
+    "outcome": {"winner": "Alpha XI", "by": {"runs": 10}},
+    "overs": 20,
+    "players": {
+      "Alpha XI": ["Alice Aggarwal", "Nina Nonstriker"],
+      "Beta XI": ["Paul Pacer", "Sam Spinner"]
+    },
+    "registry": {
+      "people": {
+        "Alice Aggarwal": "alice01",
+        "Nina Nonstriker": "nina01",
+        "Paul Pacer": "paul01",
+        "Sam Spinner": "sam01"
+      }
+    },
+    "season": "2024",
+    "teams": ["Alpha XI", "Beta XI"],
+    "team_type": "club",
+    "venue": "Fixture Ground"
+  },
+  "innings": [
+    {
+      "team": "Alpha XI",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 4, "extras": 0, "total": 4}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "extras": {"wides": 1}, "runs": {"batter": 0, "extras": 1, "total": 1}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 2, "extras": 0, "total": 2}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 6, "extras": 0, "total": 6}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}}
+          ]
+        },
+        {
+          "over": 1,
+          "deliveries": [
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 2, "extras": 0, "total": 2}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "extras": {"noballs": 1}, "runs": {"batter": 0, "extras": 1, "total": 1}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 2, "extras": 0, "total": 2}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 4, "extras": 0, "total": 4}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 2, "extras": 0, "total": 2}}
+          ]
+        },
+        {
+          "over": 2,
+          "deliveries": [
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 4, "extras": 0, "total": 4}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 2, "extras": 0, "total": 2}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 4, "extras": 0, "total": 4}},
+            {"batter": "Alice Aggarwal", "bowler": "Paul Pacer", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}}
+          ]
+        },
+        {
+          "over": 3,
+          "deliveries": [
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 2, "extras": 0, "total": 2}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 6, "extras": 0, "total": 6}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 4, "extras": 0, "total": 4}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}},
+            {"batter": "Alice Aggarwal", "bowler": "Sam Spinner", "non_striker": "Nina Nonstriker", "runs": {"batter": 0, "extras": 0, "total": 0}, "wickets": [{"kind": "bowled", "player_out": "Alice Aggarwal"}]}
+          ]
+        }
+      ]
+    }
+  ]
+}
