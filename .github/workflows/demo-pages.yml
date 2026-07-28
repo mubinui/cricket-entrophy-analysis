@@ -1,0 +1,74 @@
+# Builds the dashboard in static-fixture mode and publishes it to GitHub Pages.
+#
+# The demo has no backend: VITE_DEMO=1 swaps every /api call for a JSON file
+# under frontend/public/demo-api/ (snapshotted by scripts/build_demo_fixtures.py
+# against a real API and committed to this branch).
+
+name: Deploy demo to GitHub Pages
+
+on:
+  push:
+    branches: [demo-frontend]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let an in-flight deploy finish rather than cancelling it mid-publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Fail if demo fixtures are missing
+        working-directory: frontend
+        run: |
+          count=$(find public/demo-api -name '*.json' | wc -l)
+          echo "$count fixtures found"
+          [ "$count" -gt 0 ] || { echo "::error::No fixtures — the demo would render empty."; exit 1; }
+
+      - name: Build
+        working-directory: frontend
+        env:
+          VITE_DEMO: '1'
+          # Project pages serve from /<repo>/, so assets need that prefix.
+          VITE_BASE: /cricket-entrophy-analysis/
+        run: npm run build
+
+      - name: Add SPA fallback
+        # Pages has no rewrite rules; a deep link like /batter/<id> would 404.
+        # Serving index.html as the 404 page hands routing back to the router.
+        working-directory: frontend
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

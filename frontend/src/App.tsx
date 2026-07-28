@@ -15,10 +15,40 @@ const NAV = [
   { to: '/videos', label: 'Video', icon: IconVideo, end: false },
 ]
 
+const IS_DEMO = import.meta.env.VITE_DEMO === '1'
+
+// Static snapshot: only the players captured by scripts/build_demo_fixtures.py
+// have data. Say so, so an empty profile reads as a demo limit and not a bug.
+function DemoBanner() {
+  return (
+    <div
+      className="border-b px-4 py-2 text-center text-xs sm:px-6"
+      style={{
+        borderColor: 'var(--border-soft)',
+        background: 'var(--surface-2, #f4f6f5)',
+        color: 'var(--text-muted)',
+      }}
+    >
+      Static demo — a snapshot of real output, no backend attached. Featured players
+      (Shakib, Liton, Tamim, Kohli, Mustafizur, Bumrah, Rashid) have full profiles;
+      others open empty. Video upload is disabled.{' '}
+      <a
+        className="underline"
+        href="https://github.com/mubinui/cricket-entrophy-analysis"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Source
+      </a>
+    </div>
+  )
+}
+
 export default function App() {
   const location = useLocation()
   return (
     <div className="min-h-dvh">
+      {IS_DEMO && <DemoBanner />}
       <header
         className="glass sticky top-0 z-40 border-b"
         style={{ borderColor: 'var(--border-soft)' }}
