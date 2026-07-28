@@ -6,6 +6,9 @@ bowler produces, and how both evolve over time. Built on
 [Cricsheet](https://cricsheet.org/) ball-by-ball data (ODbL), with a broadcast-video
 enrichment pipeline (shot type, footwork, line/length) arriving in Phase 2.
 
+**[Live demo →](https://mubinui.github.io/cricket-entrophy-analysis/)** — a static
+snapshot of real output (no backend attached), built from the `demo-frontend` branch.
+
 ## What the metrics mean
 
 - **Outcome entropy** `H(X)` over the batter-response alphabet `{dot,1,2,3,4,6,W}`,
