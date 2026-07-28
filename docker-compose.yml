@@ -1,0 +1,54 @@
+# Cricket Entropy Analysis — local stack.
+#
+#   docker compose up --build      → dashboard on http://localhost:8082
+#
+# `data/` holds ~800 MB of Parquet, DuckDB and match video and is gitignored,
+# so it is bind-mounted from the host rather than baked into an image. The API
+# and worker share that single mount: it is also where huey.db lives, which is
+# how the worker picks up jobs the API enqueues.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cricket-entropy-api:latest
+    environment:
+      CRICKET_DATA_DIR: /data
+    volumes:
+      - ./data:/data
+      - ./models:/app/models:ro
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cricket-entropy-api:latest
+    # Same image as the API, different entrypoint. Single consumer: the vision
+    # stages are CPU-heavy and the DuckDB views are rebuilt per process.
+    command: ["huey_consumer", "backend.worker.tasks.huey", "-w", "1"]
+    environment:
+      CRICKET_DATA_DIR: /data
+    volumes:
+      - ./data:/data
+      - ./models:/app/models:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: cricket-entropy-web:latest
+    ports:
+      # 8082 rather than the conventional 8080/8081: both are commonly taken by
+      # other local services. Override with WEB_PORT if 8082 is busy too.
+      - "${WEB_PORT:-8082}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

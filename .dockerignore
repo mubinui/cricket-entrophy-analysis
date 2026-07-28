@@ -1,0 +1,27 @@
+# Data & models are bind-mounted at runtime, never baked into the image
+data/
+models/
+
+# Local envs and caches
+.venv/
+.uv-cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Frontend build artifacts (the web image builds these itself)
+frontend/node_modules/
+frontend/dist/
+
+# VCS / OS / editor
+.git/
+.gitignore
+.DS_Store
+.idea/
+.vscode/
+
+# Docs and compose files aren't needed inside the image
+docs/
+docker-compose.yml

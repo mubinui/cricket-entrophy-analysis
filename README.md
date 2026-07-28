@@ -33,6 +33,29 @@ make test        # 85 tests: golden fixtures, property tests, parser reconciliat
 Open http://localhost:5173 — Overview (dataset + predictability-vs-effectiveness
 quadrant), batter/bowler profiles, and the matchup explorer.
 
+## Docker
+
+```sh
+docker compose up --build     # dashboard on http://localhost:8082
+```
+
+Three services: `api` (FastAPI on :8000), `worker` (Huey consumer), and `web`
+(production Vite build behind nginx, which proxies `/api` and `/media` to the
+API so the browser stays same-origin). Set `WEB_PORT` to move the dashboard off
+8082.
+
+`data/` is bind-mounted rather than baked into the image — it holds ~800 MB of
+Parquet, DuckDB and match video, and it is where `huey.db` lives, which is how
+the worker picks up jobs the API enqueues. Populate it on the host first
+(`make ingest && make snapshots`); an empty `data/` yields a running API with no
+rows. `models/` is mounted read-only for the YOLO weights.
+
+**Scoreboard OCR does not run in Docker.** It goes through `ocrmac`, which binds
+Apple's Vision framework and exists only on macOS, so the image installs the
+base dependency set without the `video` extra. The import is lazy, so the API
+and worker start and serve normally — only the OCR stage of video ingestion is
+unavailable. Run video ingestion on a macOS host with `make api` / `make worker`.
+
 ## Architecture
 
 ```
