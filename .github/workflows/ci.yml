@@ -1,0 +1,106 @@
+# Lint, test, and build on every push and pull request to main.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — ruff + pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install ffmpeg
+        # The vision tests render synthetic footage; without ffmpeg they all skip
+        # silently, which would make a green run meaningless.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Install dependencies
+        # Base deps + the dev group (pytest, ruff). The `video` extra is NOT
+        # installable here: it pulls ocrmac, which binds Apple's Vision framework.
+        # cv2 and PIL are imported at module level by backend/video, so the video
+        # test modules need those two wheels to be collectable at all — headless
+        # OpenCV, since there is no display on the runner.
+        run: |
+          uv sync --locked
+          uv pip install opencv-python-headless pillow
+
+      # Calling the venv binaries directly: `uv run` re-syncs against the
+      # lockfile and would uninstall the two wheels added above.
+      - name: Lint
+        run: .venv/bin/ruff check backend
+
+      - name: Test
+        run: .venv/bin/pytest -q
+        # Expect ~200 passed / 3 skipped. The skips are the macOS-only Vision OCR
+        # end-to-end class and the tests needing a local Ollama instance.
+
+  frontend:
+    name: Frontend — lint + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Build
+        # `npm run build` runs `tsc -b` first, so this typechecks as well.
+        working-directory: frontend
+        run: npm run build
+
+  docker:
+    name: Docker — build images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: cricket-entropy-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: false
+          tags: cricket-entropy-web:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Deliberately no run-the-stack smoke test: the API builds its DuckDB views
+      # at startup from data/, which is gitignored and absent here, so the
+      # container would exit by design. Startup is covered locally instead.

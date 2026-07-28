@@ -1,5 +1,10 @@
 # Cricket Entropy Analysis
 
+[![CI](https://github.com/mubinui/cricket-entrophy-analysis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mubinui/cricket-entrophy-analysis/actions/workflows/ci.yml)
+[![Demo deploy](https://github.com/mubinui/cricket-entrophy-analysis/actions/workflows/demo-pages.yml/badge.svg?branch=demo-frontend)](https://github.com/mubinui/cricket-entrophy-analysis/actions/workflows/demo-pages.yml)
+[![Release](https://img.shields.io/github/v/release/mubinui/cricket-entrophy-analysis?color=0b6b4f)](https://github.com/mubinui/cricket-entrophy-analysis/releases/latest)
+[![Python](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
+
 Industry-grade cricket player profiling via **entropy analysis**: how predictable is a
 batter's response to different bowling styles and match contexts, how much variety a
 bowler produces, and how both evolve over time. Built on
@@ -50,8 +55,9 @@ API so the browser stays same-origin). Set `WEB_PORT` to move the dashboard off
 `data/` is bind-mounted rather than baked into the image — it holds ~800 MB of
 Parquet, DuckDB and match video, and it is where `huey.db` lives, which is how
 the worker picks up jobs the API enqueues. Populate it on the host first
-(`make ingest && make snapshots`); an empty `data/` yields a running API with no
-rows. `models/` is mounted read-only for the YOLO weights.
+(`make ingest && make snapshots`) — the API builds its DuckDB views during
+startup, so it exits rather than starting empty if the Parquet files are
+missing. `models/` is mounted read-only for the YOLO weights.
 
 **Scoreboard OCR does not run in Docker.** It goes through `ocrmac`, which binds
 Apple's Vision framework and exists only on macOS, so the image installs the
